@@ -1,5 +1,6 @@
 """Grid Plant REST API: POST a plant photo, get full plant info as JSON."""
 import hmac
+import logging
 import os
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
@@ -50,4 +51,5 @@ def analyze(image: UploadFile = File(...), lang: str = Form("en")):
     try:
         return analyze_image(jpeg, LANGUAGES[lang], key)
     except Exception:
+        logging.exception("analysis failed")
         raise HTTPException(502, "AI analysis failed, try again")

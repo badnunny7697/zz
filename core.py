@@ -57,7 +57,7 @@ def analyze_image(jpeg: bytes, language_name: str, api_key: str) -> dict:
     client = anthropic.Anthropic(api_key=api_key)
     msg = client.messages.create(
         model=MODEL,
-        max_tokens=1500,
+        max_tokens=4000,
         messages=[{
             "role": "user",
             "content": [
@@ -68,5 +68,9 @@ def analyze_image(jpeg: bytes, language_name: str, api_key: str) -> dict:
         }],
     )
     text = "".join(b.text for b in msg.content if b.type == "text")
-    text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
-    return json.loads(text)
+    if msg.stop_reason == "max_tokens":
+        raise RuntimeError("AI answer was cut off (max_tokens); try again")
+    m = re.search(r"\{.*\}", text, re.S)  # tolerate fences / extra text
+    if not m:
+        raise ValueError(f"No JSON in model answer: {text[:200]!r}")
+    return json.loads(m.group(0))

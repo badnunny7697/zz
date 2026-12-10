@@ -165,8 +165,10 @@ def main():
     try:
         with st.spinner(t["analyzing"]):
             data = analyze(hashlib.md5(jpeg).hexdigest(), jpeg, language_name, api_key)
-    except Exception:
+    except Exception as e:
         st.error(t["error"])
+        with st.expander("Details / تفاصيل الخطأ"):
+            st.code(f"{type(e).__name__}: {e}")
         return
 
     if not data.get("is_plant"):
