@@ -1,0 +1,6 @@
+streamlit>=1.40
+anthropic>=0.40
+pillow>=10.0
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
